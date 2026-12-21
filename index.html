@@ -1,24 +1,4 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyCRpczh4bWURn8szLlPwzyX5U-MHXH7w4Y",
-  authDomain: "bittu-32132.firebaseapp.com",
-  projectId: "bittu-32132",
-  storageBucket: "bittu-32132.firebasestorage.app",
-  messagingSenderId: "631065140745",
-  appId: "1:631065140745:web:e750e479a155ad8ae1a2d8",
-  measurementId: "G-XM16KQF6BR"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -29,56 +9,159 @@ const analytics = getAnalytics(app);
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#e9edef}
 .app{max-width:1000px;height:100vh;margin:auto;background:white;display:flex;flex-direction:column}
-header{background:#075e54;color:white;padding:18px;font-size:23px;font-weight:bold}
-main{flex:1;display:flex;overflow:hidden}
-aside{width:35%;background:#fff;border-right:1px solid #ddd;padding:15px}
-.chat{flex:1;display:flex;flex-direction:column;background:#efeae2}
-.search{width:100%;padding:12px;border:0;background:#eee;border-radius:20px}
-.person{padding:18px 5px;border-bottom:1px solid #eee;cursor:pointer}
-.person:hover{background:#eee}
-.messages{flex:1;padding:20px;overflow:auto}
-.msg{background:#d9fdd3;padding:12px;margin:10px 0 10px auto;border-radius:10px;width:fit-content;max-width:80%;overflow-wrap:anywhere}
+header{background:#075e54;color:white;padding:18px;font-size:24px;font-weight:bold}
+button{background:#075e54;color:white;border:0;padding:12px 18px;border-radius:20px;cursor:pointer}
+input{padding:13px;border:1px solid #ddd;border-radius:10px;width:100%;margin:7px 0}
+#auth{max-width:400px;margin:50px auto;padding:20px}
+#auth h2{text-align:center;color:#075e54}
+#chat{display:none;flex:1;min-height:0}
+.chathead{padding:15px;background:white;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+.messages{flex:1;padding:20px;overflow:auto;background:#efeae2}
+.msg{background:#d9fdd3;padding:12px;margin:10px 0 10px auto;border-radius:10px;width:fit-content;max-width:85%;overflow-wrap:anywhere}
+.msg small{display:block;color:#555;margin-bottom:5px}
 .input{display:flex;padding:10px;background:#f0f0f0;gap:8px}
-.input input{flex:1;padding:14px;border:0;border-radius:25px;min-width:0}
-button{background:#075e54;color:white;border:0;padding:12px 18px;border-radius:25px;cursor:pointer}
-@media(max-width:600px){aside{width:35%;padding:8px}.person{font-size:13px}.input{padding:6px}.input input{padding:10px}}
+.input input{flex:1;min-width:0;border-radius:25px}
+#status{text-align:center;color:#075e54;font-size:14px}
 </style>
 </head>
 <body>
 <div class="app">
 <header>💬 BITTU Chat</header>
-<main>
-<aside>
-<input class="search" placeholder="Search...">
-<div class="person" onclick="selectChat('Friend')">👤 Friend</div>
-<div class="person" onclick="selectChat('Bittu')">👦 Bittu</div>
-<div class="person" onclick="selectChat('My Chat')">💚 My Chat</div>
-</aside>
-<section class="chat">
-<div style="padding:15px;background:white;font-weight:bold" id="chatName">Friend</div>
+
+<div id="auth">
+<h2>Welcome to BITTU</h2>
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password (6 characters minimum)">
+<button onclick="signup()" style="width:100%">Create Account</button>
+<button onclick="login()" style="width:100%;margin-top:8px">Login</button>
+<p id="status">Login या Signup करें</p>
+</div>
+
+<div id="chat">
+<div class="chathead">
+<span id="username">BITTU Chat</span>
+<button onclick="logout()">Logout</button>
+</div>
 <div class="messages" id="messages"></div>
 <div class="input">
-<input id="message" placeholder="Message लिखें..." onkeydown="if(event.key==='Enter')sendMessage()">
+<input id="message" placeholder="Message लिखें..."
+onkeydown="if(event.key==='Enter')sendMessage()">
 <button onclick="sendMessage()">Send</button>
 </div>
-</section>
-</main>
 </div>
-<script>
-function selectChat(name){
-document.getElementById('chatName').innerText=name;
-document.getElementById('messages').innerHTML='';
-}
-function sendMessage(){
-let input=document.getElementById('message');
-let value=input.value.trim();
-if(!value)return;
-let div=document.createElement('div');
-div.className='msg';
-div.textContent=value;
-document.getElementById('messages').appendChild(div);
-input.value='';
-}
+</div>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+ getFirestore,collection,addDoc,query,
+ orderBy,onSnapshot,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCRpczh4bWURn8szLlPwzyX5U-MHXH7w4Y",
+ authDomain: "bittu-32132.firebaseapp.com",
+ projectId: "bittu-32132",
+ storageBucket: "bittu-32132.firebasestorage.app",
+ messagingSenderId: "631065140745",
+ appId: "1:631065140745:web:e750e479a155ad8ae1a2d8",
+ measurementId: "G-XM16KQF6BR"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const $=id=>document.getElementById(id);
+let stopMessages=null;
+
+window.signup=async()=>{
+ try{
+  const e=$("email").value.trim();
+  const p=$("password").value;
+  await createUserWithEmailAndPassword(auth,e,p);
+  $("status").textContent="Account बन गया!";
+ }catch(error){
+  $("status").textContent=error.message;
+ }
+};
+
+window.login=async()=>{
+ try{
+  await signInWithEmailAndPassword(
+   auth,$("email").value.trim(),$("password").value
+  );
+ }catch(error){
+  $("status").textContent=error.message;
+ }
+};
+
+window.logout=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+ $("auth").style.display=user?"none":"block";
+ $("chat").style.display=user?"flex":"none";
+
+ if(stopMessages){
+  stopMessages();
+  stopMessages=null;
+ }
+
+ if(user){
+  $("username").textContent="👤 "+user.email;
+  const q=query(
+   collection(db,"messages"),
+   orderBy("createdAt","asc")
+  );
+
+  stopMessages=onSnapshot(q,snapshot=>{
+   $("messages").innerHTML="";
+
+   snapshot.forEach(item=>{
+    const data=item.data();
+    const div=document.createElement("div");
+    div.className="msg";
+
+    const name=document.createElement("small");
+    name.textContent=data.email||"User";
+
+    const text=document.createElement("div");
+    text.textContent=data.text;
+
+    div.append(name,text);
+    $("messages").appendChild(div);
+   });
+
+   $("messages").scrollTop=$("messages").scrollHeight;
+  },error=>{
+   $("status").textContent=error.message;
+  });
+ }
+});
+
+window.sendMessage=async()=>{
+ const value=$("message").value.trim();
+ if(!value||!auth.currentUser)return;
+
+ try{
+  await addDoc(collection(db,"messages"),{
+   text:value,
+   email:auth.currentUser.email,
+   uid:auth.currentUser.uid,
+   createdAt:serverTimestamp()
+  });
+  $("message").value="";
+ }catch(error){
+  alert("Message नहीं गया: "+error.message);
+ }
+};
 </script>
 </body>
 </html>
