@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BITTU Chat</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#e9edef}
+.app{max-width:1000px;height:100vh;margin:auto;background:white;display:flex;flex-direction:column}
+header{background:#075e54;color:white;padding:18px;font-size:23px;font-weight:bold}
+main{flex:1;display:flex;overflow:hidden}
+aside{width:35%;background:#fff;border-right:1px solid #ddd;padding:15px}
+.chat{flex:1;display:flex;flex-direction:column;background:#efeae2}
+.search{width:100%;padding:12px;border:0;background:#eee;border-radius:20px}
+.person{padding:18px 5px;border-bottom:1px solid #eee;cursor:pointer}
+.person:hover{background:#eee}
+.messages{flex:1;padding:20px;overflow:auto}
+.msg{background:#d9fdd3;padding:12px;margin:10px 0 10px auto;border-radius:10px;width:fit-content;max-width:80%;overflow-wrap:anywhere}
+.input{display:flex;padding:10px;background:#f0f0f0;gap:8px}
+.input input{flex:1;padding:14px;border:0;border-radius:25px;min-width:0}
+button{background:#075e54;color:white;border:0;padding:12px 18px;border-radius:25px;cursor:pointer}
+@media(max-width:600px){aside{width:35%;padding:8px}.person{font-size:13px}.input{padding:6px}.input input{padding:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>💬 BITTU Chat</header>
+<main>
+<aside>
+<input class="search" placeholder="Search...">
+<div class="person" onclick="selectChat('Friend')">👤 Friend</div>
+<div class="person" onclick="selectChat('Bittu')">👦 Bittu</div>
+<div class="person" onclick="selectChat('My Chat')">💚 My Chat</div>
+</aside>
+<section class="chat">
+<div style="padding:15px;background:white;font-weight:bold" id="chatName">Friend</div>
+<div class="messages" id="messages"></div>
+<div class="input">
+<input id="message" placeholder="Message लिखें..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button onclick="sendMessage()">Send</button>
+</div>
+</section>
+</main>
+</div>
+<script>
+function selectChat(name){
+document.getElementById('chatName').innerText=name;
+document.getElementById('messages').innerHTML='';
+}
+function sendMessage(){
+let input=document.getElementById('message');
+let value=input.value.trim();
+if(!value)return;
+let div=document.createElement('div');
+div.className='msg';
+div.textContent=value;
+document.getElementById('messages').appendChild(div);
+input.value='';
+}
+</script>
+</body>
+</html>
