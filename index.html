@@ -5,163 +5,300 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BITTU Chat</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#e9edef}
-.app{max-width:1000px;height:100vh;margin:auto;background:white;display:flex;flex-direction:column}
-header{background:#075e54;color:white;padding:18px;font-size:24px;font-weight:bold}
-button{background:#075e54;color:white;border:0;padding:12px 18px;border-radius:20px;cursor:pointer}
-input{padding:13px;border:1px solid #ddd;border-radius:10px;width:100%;margin:7px 0}
-#auth{max-width:400px;margin:50px auto;padding:20px}
-#auth h2{text-align:center;color:#075e54}
-#chat{display:none;flex:1;min-height:0}
-.chathead{padding:15px;background:white;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
-.messages{flex:1;padding:20px;overflow:auto;background:#efeae2}
-.msg{background:#d9fdd3;padding:12px;margin:10px 0 10px auto;border-radius:10px;width:fit-content;max-width:85%;overflow-wrap:anywhere}
-.msg small{display:block;color:#555;margin-bottom:5px}
-.input{display:flex;padding:10px;background:#f0f0f0;gap:8px}
-.input input{flex:1;min-width:0;border-radius:25px}
-#status{text-align:center;color:#075e54;font-size:14px}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#101827;
+ color:white;
+}
+.container{
+ max-width:450px;
+ margin:40px auto;
+ padding:20px;
+}
+h1{text-align:center;color:#38bdf8}
+.card{
+ background:#1e293b;
+ padding:22px;
+ border-radius:15px;
+ margin-top:20px;
+}
+input{
+ width:100%;
+ padding:14px;
+ margin:9px 0;
+ border:0;
+ border-radius:8px;
+ font-size:16px;
+}
+button{
+ width:100%;
+ padding:13px;
+ margin-top:10px;
+ border:0;
+ border-radius:8px;
+ background:#0ea5e9;
+ color:white;
+ font-size:16px;
+ cursor:pointer;
+}
+button:hover{background:#0284c7}
+.switch{
+ background:transparent;
+ color:#38bdf8;
+}
+#chat{display:none}
+#messages{
+ height:300px;
+ overflow-y:auto;
+ background:#0f172a;
+ padding:12px;
+ border-radius:10px;
+ margin:15px 0;
+}
+.message{
+ background:#334155;
+ padding:10px;
+ border-radius:9px;
+ margin:8px 0;
+ overflow-wrap:anywhere;
+}
+small{color:#7dd3fc}
+#status{text-align:center;color:#fbbf24}
 </style>
 </head>
+
 <body>
-<div class="app">
-<header>💬 BITTU Chat</header>
+<div class="container">
 
-<div id="auth">
-<h2>Welcome to BITTU</h2>
+<h1>💬 BITTU Chat</h1>
+<p style="text-align:center">Welcome to BITTU Online Chat</p>
+
+<div class="card" id="auth">
+
+<h2 id="heading">Create Account</h2>
+
+<input id="name" placeholder="अपना नाम">
 <input id="email" type="email" placeholder="Email Address">
-<input id="password" type="password" placeholder="Password (6 characters minimum)">
-<button onclick="signup()" style="width:100%">Create Account</button>
-<button onclick="login()" style="width:100%;margin-top:8px">Login</button>
-<p id="status">Login या Signup करें</p>
+<input id="password" type="password" placeholder="Password (कम से कम 6 अक्षर)">
+
+<button id="signup">Sign Up</button>
+<button id="login">Login</button>
+
+<p id="status"></p>
+
 </div>
 
-<div id="chat">
-<div class="chathead">
-<span id="username">BITTU Chat</span>
-<button onclick="logout()">Logout</button>
+<div class="card" id="chat">
+
+<h2>BITTU Chat Room</h2>
+<p id="welcome"></p>
+
+<div id="messages"></div>
+
+<input id="message" placeholder="अपना मैसेज लिखें...">
+<button id="send">Send Message</button>
+<button id="logout" style="background:#ef4444">Logout</button>
+
+<p id="chatStatus"></p>
+
 </div>
-<div class="messages" id="messages"></div>
-<div class="input">
-<input id="message" placeholder="Message लिखें..."
-onkeydown="if(event.key==='Enter')sendMessage()">
-<button onclick="sendMessage()">Send</button>
-</div>
-</div>
+
 </div>
 
 <script type="module">
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 
 import {
- getAuth,createUserWithEmailAndPassword,
- signInWithEmailAndPassword,onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+ getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged,
+ updateProfile
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
 import {
- getFirestore,collection,addDoc,query,
- orderBy,onSnapshot,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+ getFirestore,
+ collection,
+ addDoc,
+ query,
+ orderBy,
+ onSnapshot,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+// अपना Firebase configuration यहाँ डालना है
 const firebaseConfig = {
- apiKey: "AIzaSyCRpczh4bWURn8szLlPwzyX5U-MHXH7w4Y",
- authDomain: "bittu-32132.firebaseapp.com",
- projectId: "bittu-32132",
- storageBucket: "bittu-32132.firebasestorage.app",
- messagingSenderId: "631065140745",
- appId: "1:631065140745:web:e750e479a155ad8ae1a2d8",
- measurementId: "G-XM16KQF6BR"
+ apiKey: "YOUR_API_KEY",
+ authDomain: "YOUR_PROJECT.firebaseapp.com",
+ projectId: "YOUR_PROJECT_ID",
+ storageBucket: "YOUR_PROJECT.firebasestorage.app",
+ messagingSenderId: "YOUR_SENDER_ID",
+ appId: "YOUR_APP_ID"
 };
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-const $=id=>document.getElementById(id);
-let stopMessages=null;
+const $ = id => document.getElementById(id);
 
-window.signup=async()=>{
- try{
-  const e=$("email").value.trim();
-  const p=$("password").value;
-  await createUserWithEmailAndPassword(auth,e,p);
-  $("status").textContent="Account बन गया!";
- }catch(error){
-  $("status").textContent=error.message;
+let stopMessages = null;
+
+function status(message){
+ $("status").textContent = message;
+}
+
+$("signup").onclick = async () => {
+ const name = $("name").value.trim();
+ const email = $("email").value.trim();
+ const password = $("password").value;
+
+ if(!name || !email || !password){
+  status("सभी बॉक्स भरें");
+  return;
  }
-};
 
-window.login=async()=>{
+ if(password.length < 6){
+  status("पासवर्ड कम से कम 6 अक्षर का होना चाहिए");
+  return;
+ }
+
  try{
-  await signInWithEmailAndPassword(
-   auth,$("email").value.trim(),$("password").value
+  status("Account बनाया जा रहा है...");
+
+  const result = await createUserWithEmailAndPassword(
+   auth,email,password
   );
+
+  await updateProfile(result.user,{displayName:name});
+
+  status("Account बन गया!");
  }catch(error){
-  $("status").textContent=error.message;
+  status(error.message);
  }
 };
 
-window.logout=()=>signOut(auth);
+$("login").onclick = async () => {
+ const email = $("email").value.trim();
+ const password = $("password").value;
 
-onAuthStateChanged(auth,user=>{
- $("auth").style.display=user?"none":"block";
- $("chat").style.display=user?"flex":"none";
-
- if(stopMessages){
-  stopMessages();
-  stopMessages=null;
+ if(!email || !password){
+  status("Email और Password भरें");
+  return;
  }
+
+ try{
+  status("Login हो रहा है...");
+
+  await signInWithEmailAndPassword(auth,email,password);
+
+ }catch(error){
+  status(error.message);
+ }
+};
+
+onAuthStateChanged(auth,user => {
 
  if(user){
-  $("username").textContent="👤 "+user.email;
-  const q=query(
-   collection(db,"messages"),
-   orderBy("createdAt","asc")
-  );
+  $("auth").style.display="none";
+  $("chat").style.display="block";
 
-  stopMessages=onSnapshot(q,snapshot=>{
-   $("messages").innerHTML="";
+  $("welcome").textContent =
+   "Welcome, " + (user.displayName || user.email);
 
-   snapshot.forEach(item=>{
-    const data=item.data();
-    const div=document.createElement("div");
-    div.className="msg";
+  loadMessages();
 
-    const name=document.createElement("small");
-    name.textContent=data.email||"User";
+ }else{
+  $("auth").style.display="block";
+  $("chat").style.display="none";
 
-    const text=document.createElement("div");
-    text.textContent=data.text;
-
-    div.append(name,text);
-    $("messages").appendChild(div);
-   });
-
-   $("messages").scrollTop=$("messages").scrollHeight;
-  },error=>{
-   $("status").textContent=error.message;
-  });
+  if(stopMessages){
+   stopMessages();
+   stopMessages=null;
+  }
  }
 });
 
-window.sendMessage=async()=>{
- const value=$("message").value.trim();
- if(!value||!auth.currentUser)return;
+function loadMessages(){
+
+ const q = query(
+  collection(db,"messages"),
+  orderBy("createdAt","asc")
+ );
+
+ stopMessages = onSnapshot(q,snapshot => {
+
+  $("messages").replaceChildren();
+
+  snapshot.forEach(docSnap => {
+   const data = docSnap.data();
+
+   const div = document.createElement("div");
+   div.className="message";
+
+   const sender = document.createElement("small");
+   sender.textContent = data.name || "User";
+
+   const content = document.createElement("p");
+   content.textContent = data.text || "";
+
+   div.append(sender,content);
+   $("messages").appendChild(div);
+  });
+
+  $("messages").scrollTop=$("messages").scrollHeight;
+
+ },error=>{
+  $("chatStatus").textContent=error.message;
+ });
+}
+
+$("send").onclick = async () => {
+
+ const text = $("message").value.trim();
+ const user = auth.currentUser;
+
+ if(!text || !user) return;
+
+ $("send").disabled=true;
 
  try{
   await addDoc(collection(db,"messages"),{
-   text:value,
-   email:auth.currentUser.email,
-   uid:auth.currentUser.uid,
+   text:text,
+   name:user.displayName || user.email,
+   uid:user.uid,
    createdAt:serverTimestamp()
   });
+
   $("message").value="";
+  $("chatStatus").textContent="Message sent!";
+
  }catch(error){
-  alert("Message नहीं गया: "+error.message);
+  $("chatStatus").textContent=error.message;
+ }finally{
+  $("send").disabled=false;
  }
 };
+
+$("message").addEventListener("keydown",event=>{
+ if(event.key==="Enter") $("send").click();
+});
+
+$("logout").onclick = async () => {
+ try{
+  await signOut(auth);
+ }catch(error){
+  $("chatStatus").textContent=error.message;
+ }
+};
+
 </script>
 </body>
 </html>
