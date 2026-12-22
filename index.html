@@ -87,7 +87,7 @@ $("saveName").onclick = async () => {
   }
 };
 
-$("logout").onclick = () => signOut(auth);
+$("logout").onclick$("logout").onclick = () => signOut(auth);
 
 $("send").onclick = async () => {
 const text = $("message").value.trim();
@@ -110,7 +110,7 @@ if(stopListening) stopListening();
 $("login").style.display = user ? "none" : "block";
 $("chat").style.display = user ? "block" : "none";
 if(user){
-$("welcome").textContent = "Welcome, " + (user.displayName || user.email);$("welcome").textContent = "Welcome, " + (user.displayName || user.email);
+$("welcome").textContent = ("welcome").textContent = "Welcome, " + (user.displayName || user.email);
 const q = query(collection(db,"messages"),orderBy("createdAt"));
 stopListening = onSnapshot(q,snapshot=>{
 $("messages").innerHTML = "";
