@@ -103,7 +103,8 @@ $("send").onclick = async () => {
       text,
       name: auth.currentUser.email,
       uid: auth.currentUser.uid,
-      chatId: selectedChatId,
+      
+    chatId: selectedChatId,
       createdAt: serverTimestamp()
     });
 
@@ -138,34 +139,41 @@ onSnapshot(usersQuery, snapshot => {
 
     const button = document.createElement("button");
     button.textContent = person.name || person.email;
-    button.onclick = () => {
-    selectedChatId = [user.uid, person.uid].sort().join("_");
-$("chatStatus").textContent = "Chat with " + (person.name || person.email); 
-    };
+   
+  
+   button.onclick = () => {
+  selectedChatId = [user.uid, person.uid].sort().join("_");
+
+  $("chatStatus").textContent = "Chat with " + (person.name || person.email);
+
+  const q = query(
+    collection(db, "messages"),
+    where("chatId", "==", selectedChatId),
+    orderBy("createdAt")
+  );
+
+  if (stopChatListening) stopChatListening();
+
+  stopChatListening = onSnapshot(q, snapshot => {
+    $("messages").innerHTML = "";
+
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      const div = document.createElement("div");
+      div.className = "msg";
+      div.textContent = (data.name || "User") + ": " + data.text;
+      $("messages").appendChild(div);
+    });
+
+    $("messages").scrollTop = $("messages").scrollHeight;
+  }, error => {
+    $("chatStatus").textContent = error.message;
+  });
+};
     $("usersList").appendChild(button);
   });
 });
-const q = query(
-  collection(db,"messages"),
-  where("chatId","==",selectedChatId),
-  orderBy("createdAt")
-);
 
-if(stopChatListening) stopChatListening();
-
-stopChatListening = onSnapshot(q,snapshot=>{
-  $("messages").innerHTML = "";
-  snapshot.forEach(doc=>{
-    const data = doc.data();
-    const div = document.createElement("div");
-    div.className = "msg";
-    div.textContent = (data.name || "User") + ": " + data.text;
-    $("messages").appendChild(div);
-  });
-  $("messages").scrollTop = $("messages").scrollHeight;
-},error=>{
-  $("chatStatus").textContent = error.message;
-});
 }
 });
 </script>
