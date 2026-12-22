@@ -5,151 +5,110 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BITTU Chat</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#101827;
- color:white;
-}
-.container{
- max-width:450px;
- margin:40px auto;
- padding:20px;
-}
-h1{text-align:center;color:#38bdf8}
-.card{
- background:#1e293b;
- padding:22px;
- border-radius:15px;
- margin-top:20px;
-}
-input{
- width:100%;
- padding:14px;
- margin:9px 0;
- border:0;
- border-radius:8px;
- font-size:16px;
-}
-button{
- width:100%;
- padding:13px;
- margin-top:10px;
- border:0;
- border-radius:8px;
- background:#0ea5e9;
- color:white;
- font-size:16px;
- cursor:pointer;
-}
-button:hover{background:#0284c7}
-.switch{
- background:transparent;
- color:#38bdf8;
-}
+body{margin:0;background:#e9edef;font-family:Arial,sans-serif}
+header{background:#075e54;color:white;padding:18px;font-size:24px;font-weight:bold}
+main{max-width:500px;margin:25px auto;background:white;padding:22px;border-radius:12px}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;border:1px solid #ccc;font-size:16px}
+button{background:#128c7e;color:white;border:0;cursor:pointer}
 #chat{display:none}
-#messages{
- height:300px;
- overflow-y:auto;
- background:#0f172a;
- padding:12px;
- border-radius:10px;
- margin:15px 0;
-}
-.message{
- background:#334155;
- padding:10px;
- border-radius:9px;
- margin:8px 0;
- overflow-wrap:anywhere;
-}
-small{color:#7dd3fc}
-#status{text-align:center;color:#fbbf24}
+#messages{height:300px;overflow-y:auto;background:#e5ddd5;padding:12px;border-radius:8px}
+.msg{background:#dcf8c6;padding:10px;margin:8px 0;border-radius:8px;overflow-wrap:anywhere}
+#status{color:#b00020}
 </style>
 </head>
-
 <body>
-<div class="container">
-
-<h1>💬 BITTU Chat</h1>
-<p style="text-align:center">Welcome to BITTU Online Chat</p>
-
-<div class="card" id="auth">
-
-<h2 id="heading">Create Account</h2>
-
-<input id="name" placeholder="अपना नाम">
-<input id="email" type="email" placeholder="Email Address">
-<input id="password" type="password" placeholder="Password (कम से कम 6 अक्षर)">
-
-<button id="signup">Sign Up</button>
-<button id="login">Login</button>
-
+<header>BITTU Chat</header>
+<main>
+<section id="login">
+<h2>Welcome to BITTU Chat</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button id="signup">Create Account</button>
+<button id="signin">Login</button>
 <p id="status"></p>
-
-</div>
-
-<div class="card" id="chat">
-
-<h2>BITTU Chat Room</h2>
-<p id="welcome"></p>
-
+</section>
+<section id="chat">
+<h3 id="welcome"></h3>
+<button id="logout">Logout</button>
 <div id="messages"></div>
-
-<input id="message" placeholder="अपना मैसेज लिखें...">
+<input id="message" placeholder="Type a message">
 <button id="send">Send Message</button>
-<button id="logout" style="background:#ef4444">Logout</button>
-
 <p id="chatStatus"></p>
-
-</div>
-
-</div>
-
+</section>
+</main>
 <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-
-import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- signOut,
- onAuthStateChanged,
- updateProfile
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-
-import {
- getFirestore,
- collection,
- addDoc,
- query,
- orderBy,
- onSnapshot,
- serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-
-// अपना Firebase configuration यहाँ डालना है
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyDez9LnZVocN6TOe_K9TEx7iGQPaH7OBuo",
-  authDomain: "bittu-chate.firebaseapp.com",
-  projectId: "bittu-chate",
-  storageBucket: "bittu-chate.firebasestorage.app",
-  messagingSenderId: "764918779719",
-  appId: "1:764918779719:web:fb0e93b4805eb75d990662",
-  measurementId: "G-VPKFWW7WP0"
+apiKey: "AIzaSyDreAUIjmhGWPm3bwjLfZgzEcijGu3bEdE",
+authDomain: "bittu-chart-3.firebaseapp.com",
+projectId: "bittu-chart-3",
+storageBucket: "bittu-chart-3.firebasestorage.app",
+messagingSenderId: "147388368920",
+appId: "1:147388368920:web:35edeef0cfe60bed63db6d",
+measurementId: "G-428JSS6455"
 };
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+
+$("signup").onclick = async () => {
+try {
+await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);
+$("status").textContent = "Account created!";
+} catch(e) {$("status").textContent = e.message;}
+};
+
+$("signin").onclick = async () => {
+try {
+await signInWithEmailAndPassword(auth,$("email").value,$("password").value);
+} catch(e) {$("status").textContent = e.message;}
+};
+
+$("logout").onclick = () => signOut(auth);
+
+$("send").onclick = async () => {
+const text = $("message").value.trim();
+if(!text || !auth.currentUser) return;
+try {
+await addDoc(collection(db,"messages"),{
+text,
+name: auth.currentUser.email,
+uid: auth.currentUser.uid,
+createdAt: serverTimestamp()
+});
+$("message").value = "";
+$("chatStatus").textContent = "";
+} catch(e) {$("chatStatus").textContent = e.message;}
+};
+
+let stopListening;
+onAuthStateChanged(auth,user=>{
+if(stopListening) stopListening();
+$("login").style.display = user ? "none" : "block";
+$("chat").style.display = user ? "block" : "none";
+if(user){
+$("welcome").textContent = "Welcome, " + user.email;
+const q = query(collection(db,"messages"),orderBy("createdAt"));
+stopListening = onSnapshot(q,snapshot=>{
+$("messages").innerHTML = "";
+snapshot.forEach(doc=>{
+const data = doc.data();
+const div = document.createElement("div");
+div.className = "msg";
+div.textContent = (data.name || "User") + ": " + data.text;
+$("messages").appendChild(div);
+});
+$("messages").scrollTop = $("messages").scrollHeight;
+},error=>{$("chatStatus").textContent = error.message;});
+}
+});
+</script>
+</body>
+</html>
