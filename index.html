@@ -34,6 +34,8 @@ button{background:#128c7e;color:white;border:0;cursor:pointer}
 <h3 id="welcome"></h3>
 <button id="logout">Logout</button>
 <div id="messages"></div>
+  <h3>Online Users</h3>
+<div id="usersList"></div>
 <input id="message" placeholder="Type a message">
 <button id="send">Send Message</button>
 <p id="chatStatus"></p>
@@ -115,6 +117,21 @@ setDoc(doc(db,"users",user.uid),{
   email: user.email
 },{merge:true}).catch(e => $("chatStatus").textContent = e.message);  
 $("welcome").textContent = "Welcome, " + (user.displayName || user.email);
+  const usersQuery = query(collection(db,"users"));
+onSnapshot(usersQuery, snapshot => {
+  $("usersList").innerHTML = "";
+  snapshot.forEach(userDoc => {
+    const person = userDoc.data();
+    if (person.uid === user.uid) return;
+
+    const button = document.createElement("button");
+    button.textContent = person.name || person.email;
+    button.onclick = () => {
+      alert("Selected: " + (person.name || person.email));
+    };
+    $("usersList").appendChild(button);
+  });
+});
 const q = query(collection(db,"messages"),orderBy("createdAt"));
 stopListening = onSnapshot(q,snapshot=>{
 $("messages").innerHTML = "";
