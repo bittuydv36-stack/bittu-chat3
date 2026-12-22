@@ -91,6 +91,7 @@ $("saveName").onclick = async () => {
 
 $("logout").onclick = () => signOut(auth);
 $("send").onclick = async () => {
+  $("chatStatus").textContent = "Send button clicked";
   const text = $("message").value.trim();
   if (!text || !auth.currentUser || !selectedChatId) {
     $("chatStatus").textContent = "पहले किसी यूज़र को चुनें";
