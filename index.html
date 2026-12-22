@@ -134,171 +134,24 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 // अपना Firebase configuration यहाँ डालना है
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
- apiKey: "YOUR_API_KEY",
- authDomain: "YOUR_PROJECT.firebaseapp.com",
- projectId: "YOUR_PROJECT_ID",
- storageBucket: "YOUR_PROJECT.firebasestorage.app",
- messagingSenderId: "YOUR_SENDER_ID",
- appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDez9LnZVocN6TOe_K9TEx7iGQPaH7OBuo",
+  authDomain: "bittu-chate.firebaseapp.com",
+  projectId: "bittu-chate",
+  storageBucket: "bittu-chate.firebasestorage.app",
+  messagingSenderId: "764918779719",
+  appId: "1:764918779719:web:fb0e93b4805eb75d990662",
+  measurementId: "G-VPKFWW7WP0"
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const $ = id => document.getElementById(id);
-
-let stopMessages = null;
-
-function status(message){
- $("status").textContent = message;
-}
-
-$("signup").onclick = async () => {
- const name = $("name").value.trim();
- const email = $("email").value.trim();
- const password = $("password").value;
-
- if(!name || !email || !password){
-  status("सभी बॉक्स भरें");
-  return;
- }
-
- if(password.length < 6){
-  status("पासवर्ड कम से कम 6 अक्षर का होना चाहिए");
-  return;
- }
-
- try{
-  status("Account बनाया जा रहा है...");
-
-  const result = await createUserWithEmailAndPassword(
-   auth,email,password
-  );
-
-  await updateProfile(result.user,{displayName:name});
-
-  status("Account बन गया!");
- }catch(error){
-  status(error.message);
- }
-};
-
-$("login").onclick = async () => {
- const email = $("email").value.trim();
- const password = $("password").value;
-
- if(!email || !password){
-  status("Email और Password भरें");
-  return;
- }
-
- try{
-  status("Login हो रहा है...");
-
-  await signInWithEmailAndPassword(auth,email,password);
-
- }catch(error){
-  status(error.message);
- }
-};
-
-onAuthStateChanged(auth,user => {
-
- if(user){
-  $("auth").style.display="none";
-  $("chat").style.display="block";
-
-  $("welcome").textContent =
-   "Welcome, " + (user.displayName || user.email);
-
-  loadMessages();
-
- }else{
-  $("auth").style.display="block";
-  $("chat").style.display="none";
-
-  if(stopMessages){
-   stopMessages();
-   stopMessages=null;
-  }
- }
-});
-
-function loadMessages(){
-
- const q = query(
-  collection(db,"messages"),
-  orderBy("createdAt","asc")
- );
-
- stopMessages = onSnapshot(q,snapshot => {
-
-  $("messages").replaceChildren();
-
-  snapshot.forEach(docSnap => {
-   const data = docSnap.data();
-
-   const div = document.createElement("div");
-   div.className="message";
-
-   const sender = document.createElement("small");
-   sender.textContent = data.name || "User";
-
-   const content = document.createElement("p");
-   content.textContent = data.text || "";
-
-   div.append(sender,content);
-   $("messages").appendChild(div);
-  });
-
-  $("messages").scrollTop=$("messages").scrollHeight;
-
- },error=>{
-  $("chatStatus").textContent=error.message;
- });
-}
-
-$("send").onclick = async () => {
-
- const text = $("message").value.trim();
- const user = auth.currentUser;
-
- if(!text || !user) return;
-
- $("send").disabled=true;
-
- try{
-  await addDoc(collection(db,"messages"),{
-   text:text,
-   name:user.displayName || user.email,
-   uid:user.uid,
-   createdAt:serverTimestamp()
-  });
-
-  $("message").value="";
-  $("chatStatus").textContent="Message sent!";
-
- }catch(error){
-  $("chatStatus").textContent=error.message;
- }finally{
-  $("send").disabled=false;
- }
-};
-
-$("message").addEventListener("keydown",event=>{
- if(event.key==="Enter") $("send").click();
-});
-
-$("logout").onclick = async () => {
- try{
-  await signOut(auth);
- }catch(error){
-  $("chatStatus").textContent=error.message;
- }
-};
-
-</script>
-</body>
-</html>
+const analytics = getAnalytics(app);
