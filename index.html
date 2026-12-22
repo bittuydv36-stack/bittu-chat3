@@ -44,7 +44,7 @@ button{background:#128c7e;color:white;border:0;cursor:pointer}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, doc, setDoc, where } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 const firebaseConfig = {
 apiKey: "AIzaSyDreAUIjmhGWPm3bwjLfZgzEcijGu3bEdE",
@@ -91,21 +91,32 @@ $("saveName").onclick = async () => {
 
 $("logout").onclick = () => signOut(auth);
 $("send").onclick = async () => {
-const text = $("message").value.trim();
-if(!text || !auth.currentUser) return;
-try {
-await addDoc(collection(db,"messages"),{
-text,
-name: auth.currentUser.email,
-uid: auth.currentUser.uid,
-createdAt: serverTimestamp()
-});
-$("message").value = "";
-$("chatStatus").textContent = "";
-} catch(e) {$("chatStatus").textContent = e.message;}
+  const text = $("message").value.trim();
+  if (!text || !auth.currentUser || !selectedChatId) {
+    $("chatStatus").textContent = "पहले किसी यूज़र को चुनें";
+    return;
+  }
+
+  try {
+    await addDoc(collection(db,"messages"), {
+      text,
+      name: auth.currentUser.email,
+      uid: auth.currentUser.uid,
+      chatId: selectedChatId,
+      createdAt: serverTimestamp()
+    });
+
+    $("message").value = "";
+    $("chatStatus").textContent = "";
+  } catch(e) {
+    $("chatStatus").textContent = e.message;
+  }
 };
 
-let stopListening;
+
+  let selectedChatId = null;
+let stopChatListening = null;  
+  let stopListening;
 onAuthStateChanged(auth,user=>{
 if(stopListening) stopListening();
 $("login").style.display = user ? "none" : "block";
@@ -127,23 +138,33 @@ onSnapshot(usersQuery, snapshot => {
     const button = document.createElement("button");
     button.textContent = person.name || person.email;
     button.onclick = () => {
-      alert("Selected: " + (person.name || person.email));
+    selectedChatId = [user.uid, person.uid].sort().join("_");
+$("chatStatus").textContent = "Chat with " + (person.name || person.email); 
     };
     $("usersList").appendChild(button);
   });
 });
-const q = query(collection(db,"messages"),orderBy("createdAt"));
-stopListening = onSnapshot(q,snapshot=>{
-$("messages").innerHTML = "";
-snapshot.forEach(doc=>{
-const data = doc.data();
-const div = document.createElement("div");
-div.className = "msg";
-div.textContent = (data.name || "User") + ": " + data.text;
-$("messages").appendChild(div);
+const q = query(
+  collection(db,"messages"),
+  where("chatId","==",selectedChatId),
+  orderBy("createdAt")
+);
+
+if(stopChatListening) stopChatListening();
+
+stopChatListening = onSnapshot(q,snapshot=>{
+  $("messages").innerHTML = "";
+  snapshot.forEach(doc=>{
+    const data = doc.data();
+    const div = document.createElement("div");
+    div.className = "msg";
+    div.textContent = (data.name || "User") + ": " + data.text;
+    $("messages").appendChild(div);
+  });
+  $("messages").scrollTop = $("messages").scrollHeight;
+},error=>{
+  $("chatStatus").textContent = error.message;
 });
-$("messages").scrollTop = $("messages").scrollHeight;
-},error=>{$("chatStatus").textContent = error.message;});
 }
 });
 </script>
