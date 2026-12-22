@@ -72,16 +72,22 @@ await signInWithEmailAndPassword(auth,$("email").value,$("password").value);
 } catch(e) {$("status").textContent = e.message;}
 };
 
-$("logout").onclick$("saveName").onclick = async () => {
+$("saveName").onclick = async () => {
   const name = $("displayName").value.trim();
   if (!name) {
     alert("Apna naam likho");
     return;
   }
-  await auth.currentUser.updateProfile({ displayName: name });
-  $("welcome").textContent = "Welcome, " + name;
-  alert("Naam save ho gaya!");
-}; = () => signOut(auth);
+  try {
+    await updateProfile(auth.currentUser, { displayName: name });
+    $("welcome").textContent = "Welcome, " + name;
+    alert("Naam save ho gaya!");
+  } catch (e) {
+    alert(e.message);
+  }
+};
+
+$("logout").onclick = () => signOut(auth);
 
 $("send").onclick = async () => {
 const text = $("message").value.trim();
@@ -104,7 +110,7 @@ if(stopListening) stopListening();
 $("login").style.display = user ? "none" : "block";
 $("chat").style.display = user ? "block" : "none";
 if(user){
-$("welcome").textContent = "Welcome, " + user.email;$("welcome").textContent = "Welcome, " + (user.displayName || user.email);
+$("welcome").textContent = "Welcome, " + (user.displayName || user.email);$("welcome").textContent = "Welcome, " + (user.displayName || user.email);
 const q = query(collection(db,"messages"),orderBy("createdAt"));
 stopListening = onSnapshot(q,snapshot=>{
 $("messages").innerHTML = "";
