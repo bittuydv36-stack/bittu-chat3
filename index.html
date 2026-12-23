@@ -68,8 +68,15 @@ $("status").textContent = "Account created!";
 };
 
 $("signin").onclick = async () => {
-  } catch(e) {
-    $("chatStatus").textContent = e.message;
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      $("email").value.trim(),
+      $("password").value
+    );
+    $("status").textContent = "Login successful!";
+  } catch (e) {
+    $("status").textContent = e.message;
   }
 };
 
