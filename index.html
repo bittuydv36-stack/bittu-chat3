@@ -104,14 +104,7 @@ $("send").onclick = async () => {
     return;
   }
 
-  try {
-    await addDoc(collection(db, "messages"), {
-      text: text,
-      name: auth.currentUser.email,
-      uid: auth.currentUser.uid,
-      chatId: selectedChatId,
-      createdAt: serverTimestamp()
-    });
+let selectedChatId = null;
 
     $("message").value = "";
     $("chatStatus").textContent = "Message sent";
