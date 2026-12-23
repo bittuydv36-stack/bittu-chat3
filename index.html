@@ -90,12 +90,28 @@ $("saveName").onclick = async () => {
 
 $("logout").onclick = () => signOut(auth);
 $("send").onclick = async () => {
-  $("chatStatus").textContent = "Send button clicked";
   const text = $("message").value.trim();
+
   if (!text || !auth.currentUser || !selectedChatId) {
     $("chatStatus").textContent = "पहले किसी यूज़र को चुनें";
     return;
   }
+
+  try {
+    await addDoc(collection(db, "messages"), {
+      text: text,
+      name: auth.currentUser.email,
+      uid: auth.currentUser.uid,
+      chatId: selectedChatId,
+      createdAt: serverTimestamp()
+    });
+
+    $("message").value = "";
+    $("chatStatus").textContent = "Message sent";
+  } catch (e) {
+    $("chatStatus").textContent = e.message;
+  }
+};
 
   try {
     await addDoc(collection(db,"messages"), {
