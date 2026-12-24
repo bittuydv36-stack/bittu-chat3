@@ -87,15 +87,19 @@ $("saveName").onclick = async () => {
     return;
   }
   try {
-    await updateProfile(auth.currentUser, { displayName: name });
+    await updateProfile(auth.currentUser, { displayName: name }
     $("welcome").textContent = "Welcome, " + name;
     alert("Naam save ho gaya!");
   } catch (e) {
-    alert(e.message);
+    alert(e.message););
   }
 };
 
 $("logout").onclick = () => signOut(auth);
+let selectedChatId = null;
+let stopChatListening = null;
+let stopListening;
+
 $("send").onclick = async () => {
   const text = $("message").value.trim();
 
@@ -104,7 +108,14 @@ $("send").onclick = async () => {
     return;
   }
 
-let selectedChatId = null;
+  try {
+    await addDoc(collection(db, "messages"), {
+      text: text,
+      name: auth.currentUser.email,
+      uid: auth.currentUser.uid,
+      chatId: selectedChatId,
+      createdAt: serverTimestamp()
+    });
 
     $("message").value = "";
     $("chatStatus").textContent = "Message sent";
@@ -112,26 +123,6 @@ let selectedChatId = null;
     $("chatStatus").textContent = e.message;
   }
 };
-
-  try {
-    await addDoc(collection(db,"messages"), {
-      text,
-      name: auth.currentUser.email,
-      uid: auth.currentUser.uid,
-      
-    chatId: selectedChatId,
-      createdAt: serverTimestamp()
-    });
-
-    $("message").value = "";
-    $("chatStatus").textContent = "";
-  } catch(e) {
-    $("chatStatus").textContent = e.message;
-  }
-};
-
-
-  let selectedChatId = null;
 let stopChatListening = null;  
   let stopListening;
 onAuthStateChanged(auth,user=>{
